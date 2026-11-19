@@ -1,0 +1,105 @@
+/* GLOBAL styles: reset, design tokens, dark theme, and the few classes shared by many components.
+   Everything component-specific lives inside that component's <style> block instead.
+
+   UNIT RULES used everywhere in this project
+   1. %            main layout (page width, margins between big blocks)
+   2. rem+clamp()  text sizes, gaps, icon sizes. clamp(min, preferred, max) grows smoothly with the screen,
+                   so the old "@media (max-width:640px)" size overrides are no longer needed.
+   3. em           inside ONE component, sizes are written in em so they scale with that component's own
+                   font-size. Rule: set font-size ONCE on the component root, use em on its direct children,
+                   never put an em font-size inside another em font-size (that multiplies: 1.2em of 1.2em). */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+:root {
+  /* colours (light) */
+  --bg: #fdf8f2; --surface: #fff; --border: #e8ddd0; --text: #2d2013; --muted: #7a6652;
+  --accent: #6b4c2a; --accent2: #c07b3c; --on-accent: #fff; --chip-active: #a8602a;
+  --green: #3a7d44; --red: #c43030; --tag-bg: #f3ece3;
+  --nav-bg: rgba(253,248,242,.92); --controls-bg: rgba(255,255,255,.75);
+  --hero-start: #f5ede0;
+  --tip-bg: #fff8f0; --tip-bd: #ffd4a3; --sel-bg: #f5ede0;
+  --warn-bg: #fffbeb; --warn-bd: #f0d080; --warn-fg: #5a4a1a; --warn-strong: #7a5a10;
+  /* "tones" used by <Pill>: background / text / border */
+  --amber-bg: #fff3e6;  --amber-fg: #9c5000;  --amber-bd: #ffd4a3;
+  --yellow-bg: #fffae6; --yellow-fg: #856c00; --yellow-bd: #ffe999;
+  --green-bg: #eef6f0;  --green-fg: #3a7d44;  --green-bd: #c3e0cc;
+  --blue-bg: #e6f0ff;   --blue-fg: #1a3f8a;   --blue-bd: #aac4f5;
+  --shadow: 0 4px 20px rgba(0,0,0,.08); --radius: 14px; --transition: .22s ease;
+
+  /* fluid sizes: clamp(smallest, grows-with-screen, largest) */
+  --fs-xs: clamp(.8125rem, .78rem + .1vw, .85rem);
+  --fs-s:  clamp(.875rem, .84rem + .15vw, .95rem);
+  --fs-m:  clamp(.95rem, .9rem + .2vw, 1.05rem);
+  --fs-l:  clamp(1.1rem, 1rem + .5vw, 1.3rem);
+  --fs-xl: clamp(1.4rem, 1.15rem + 1.1vw, 2rem);
+  --fs-2xl: clamp(1.7rem, 1.3rem + 2vw, 2.8rem);
+  --gap-s: clamp(.3rem, .25rem + .2vw, .45rem);
+  --gap-m: clamp(.6rem, .5rem + .5vw, .9rem);
+  --gap-l: clamp(1rem, .8rem + 1vw, 1.5rem);
+  --icon-m: clamp(1.6rem, 1.4rem + 1vw, 2.2rem);
+  --icon-l: clamp(2.8rem, 2.2rem + 2.5vw, 4.2rem);
+  --touch: 2.75rem;   /* 44px: smallest comfortable thumb target */
+}
+
+[data-theme='dark'] {
+  --bg: #15110d; --surface: #211b15; --border: #3a3127; --text: #f0e7db; --muted: #a89684;
+  --accent: #d9a066; --accent2: #e09a4f; --on-accent: #1a120a; --chip-active: #e09a4f;
+  --green: #5fb56b; --red: #f28b82; --tag-bg: #2c2419;
+  --nav-bg: rgba(21,17,13,.92); --controls-bg: rgba(255,255,255,.04);
+  --hero-start: #221a12;
+  --tip-bg: #2a2014; --tip-bd: #5a4326; --sel-bg: #332817;
+  --warn-bg: #2a2410; --warn-bd: #5a4d20; --warn-fg: #e8d9a8; --warn-strong: #f0d080;
+  --amber-bg: rgba(224,154,79,.14);  --amber-fg: #f2b26f; --amber-bd: rgba(224,154,79,.38);
+  --yellow-bg: rgba(214,185,70,.14); --yellow-fg: #e6cc6a; --yellow-bd: rgba(214,185,70,.38);
+  --green-bg: rgba(95,181,107,.14);  --green-fg: #8fd39a; --green-bd: rgba(95,181,107,.35);
+  --blue-bg: rgba(125,160,216,.14);  --blue-fg: #a9c4ee; --blue-bd: rgba(125,160,216,.38);
+  --shadow: 0 4px 20px rgba(0,0,0,.45);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font: var(--fs-m) / 1.5 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* ── Shared by TeaCard / MixCard / GearCard (they are all <button class="card">) ──────────────────
+   The card sets ONE font-size; everything inside is em, so a bigger card = a bigger everything. */
+.card {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: flex-start; gap: .4em;
+  font-size: var(--fs-m); text-align: left; padding: 1.4em;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  transition: var(--transition);
+}
+.card::before { content: ''; position: absolute; inset: 0 0 auto; height: .3em; background: var(--bar, transparent); }
+.card .emoji { font-size: 2.4em; line-height: 1.1; }
+.card .name  { font-size: 1.15em; font-weight: 700; color: var(--accent); }
+.card .sub   { font-size: .85em; color: var(--muted); }
+.card .desc  { font-size: .9em; line-height: 1.55; }
+.card .tags  { display: flex; flex-wrap: wrap; gap: .35em; margin-top: auto; padding-top: .5em; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+@media (hover: hover) {
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent2); }
+}
+
+/* Pill button used for primary actions */
+.btn {
+  min-height: var(--touch); padding: 0 1.5em; font-size: var(--fs-s); font-weight: 600;
+  border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent);
+  transition: var(--transition);
+}
+.btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { background: var(--chip-active); border-color: var(--chip-active); color: var(--on-accent); }
+  .btn.ghost:not(:disabled):hover { background: transparent; border-color: var(--accent); color: var(--accent); }
+}
+
+/* Small uppercase label used above sections in several places */
+.label { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
